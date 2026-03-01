@@ -1,0 +1,86 @@
+clc;
+clear;
+close all;
+
+%% ===============================
+% 1. Parameters
+% ===============================
+fs = 100;                 % Sampling frequency (Hz)
+t = 0:1/fs:2;             % Time vector (2 seconds)
+N = length(t);
+
+%% ===============================
+% 2. Synthetic Motion Capture Data
+% (Replace this with real MoCap data if available)
+% ===============================
+hip   = [0.5*sin(2*pi*1*t)', zeros(N,1), 1.0*ones(N,1)];
+knee  = [0.5*sin(2*pi*1*t)', 0.2*sin(2*pi*1*t)', 0.6*ones(N,1)];
+ankle = [0.5*sin(2*pi*1*t)', 0.3*sin(2*pi*1*t)', 0.2*ones(N,1)];
+foot  = [0.5*sin(2*pi*1*t)', 0.35*sin(2*pi*1*t)', 0.05*ones(N,1)];
+
+%% ===============================
+% 3. Knee Joint Angle Calculation
+% ===============================
+knee_angle = zeros(N,1);
+
+for i = 1:N
+    thigh = hip(i,:) - knee(i,:);
+    shank = ankle(i,:) - knee(i,:);
+    
+    knee_angle(i) = acosd( dot(thigh, shank) / ...
+                          (norm(thigh) * norm(shank)) );
+end
+
+%% ===============================
+% 4. Plot Knee Angle
+% ===============================
+figure;
+plot(t, knee_angle, 'LineWidth', 2);
+xlabel('Time (s)');
+ylabel('Knee Angle (degrees)');
+title('Knee Joint Angle During Gait');
+grid on;
+
+%% ===============================
+% 5. 3D Gait Stick Figure Animation
+% ===============================
+figure;
+axis([-1 1 -1 1 0 1.2])
+grid on;
+xlabel('X'); ylabel('Y'); zlabel('Z');
+view(45,20);
+
+for i = 1:5:N
+    cla;
+    
+    % Plot joints
+    plot3(hip(i,1), hip(i,2), hip(i,3), 'ro', 'MarkerSize', 8, 'LineWidth', 2); hold on
+    plot3(knee(i,1), knee(i,2), knee(i,3), 'bo', 'MarkerSize', 8, 'LineWidth', 2)
+    plot3(ankle(i,1), ankle(i,2), ankle(i,3), 'go', 'MarkerSize', 8, 'LineWidth', 2)
+    plot3(foot(i,1), foot(i,2), foot(i,3), 'ko', 'MarkerSize', 8, 'LineWidth', 2)
+
+    % Stick connections
+    plot3([hip(i,1) knee(i,1)], ...
+          [hip(i,2) knee(i,2)], ...
+          [hip(i,3) knee(i,3)], 'k', 'LineWidth', 2);
+
+    plot3([knee(i,1) ankle(i,1)], ...
+          [knee(i,2) ankle(i,2)], ...
+          [knee(i,3) ankle(i,3)], 'k', 'LineWidth', 2);
+
+    plot3([ankle(i,1) foot(i,1)], ...
+          [ankle(i,2) foot(i,2)], ...
+          [ankle(i,3) foot(i,3)], 'k', 'LineWidth', 2);
+
+    title('3D Gait Biomechanics Visualization');
+    drawnow;
+end
+
+%% ===============================
+% 6. Ankle Trajectory Plot
+% ===============================
+figure;
+plot3(ankle(:,1), ankle(:,2), ankle(:,3), 'LineWidth', 2);
+grid on;
+xlabel('X'); ylabel('Y'); zlabel('Z');
+title('Ankle Trajectory During Gait');
